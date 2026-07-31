@@ -1,0 +1,8 @@
+# OpenSpec project config
+# 'context' is injected into all artifact instructions (propose/specs/design/tasks).
+schema: spec-driven
+context: |
+  Servidor MCP (Python) para generacion y exportacion de leads B2B.
+  Funciones: scrapear y filtrar negocios desde Google Maps y directorios; exportar a Excel/CSV.
+  Stack: mcp SDK, playwright, beautifulsoup4, requests/httpx, pandas, openpyxl.
+  Estructura: server.py, scraper.py, tools/, utils/. Constraint: respetar rate limits y terminos de scraping.
