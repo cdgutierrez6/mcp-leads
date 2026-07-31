@@ -16,8 +16,13 @@ from mcp.server import Server
 from mcp.server.stdio import stdio_server
 from mcp import types
 
-from tools.google_maps import run_google_maps_scraper
-from tools.directorios import run_directorios_scraper
+# Se importan las CORRUTINAS async directamente (no los wrappers síncronos).
+# call_tool ya corre dentro del event loop del servidor MCP, así que hacer
+# asyncio.run() adentro (como hacían run_*_scraper) lanza
+# "RuntimeError: asyncio.run() cannot be called from a running event loop"
+# y las tools nunca funcionaban vía MCP. Se hace `await` directo.
+from tools.google_maps import scrape_google_maps
+from tools.directorios import scrape_directorios
 from utils.export import export_csv, export_excel, export_json, deduplicate
 from utils.filters import filter_leads, enrich_lead
 
@@ -209,7 +214,7 @@ async def call_tool(name: str, arguments: dict) -> list[types.TextContent]:
         append = arguments.get("append_session", False)
 
         try:
-            leads = run_google_maps_scraper(query, location, max_results)
+            leads = await scrape_google_maps(query, location, max_results)
             leads = [enrich_lead(l) for l in leads]
 
             if append:
@@ -238,7 +243,7 @@ async def call_tool(name: str, arguments: dict) -> list[types.TextContent]:
         append = arguments.get("append_session", False)
 
         try:
-            leads = run_directorios_scraper(query, location, country, max_pages)
+            leads = await scrape_directorios(query, location, country, max_pages)
             leads = [enrich_lead(l) for l in leads]
 
             if append:
